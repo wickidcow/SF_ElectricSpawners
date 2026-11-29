@@ -34,6 +34,7 @@ public final class ElectricSpawners extends JavaPlugin implements SlimefunAddon 
 
     @Override
     public void onEnable() {
+        getLogger().info("✦ ⚡ Loading ElectricSpawners... ✦ | Original ElectricSpawners by TheBusyBiscuit | Maintained by wickidcow");
         saveDefaultConfig();
         FileConfiguration config = getConfig();
 
