@@ -16,8 +16,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VERSION: "1.0.2"
-  OUTPUT_NAME: "SF_ElectricSpawners1.0.2.jar"
+  VERSION: "1.0.3"
+  OUTPUT_NAME: "SF_ElectricSpawners1.0.3.jar"
 
 jobs:
   build:
@@ -55,7 +55,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          grep -Fq '<version>1.0.2</version>' pom.xml
+          grep -Fq '<version>1.0.3</version>' pom.xml
           grep -Fq '<paper.version>1.21.11-R0.1-SNAPSHOT</paper.version>' pom.xml
           grep -Fq '<maven.compiler.release>21</maven.compiler.release>' pom.xml
           grep -Fq '<finalName>SF_ElectricSpawners${project.version}</finalName>' pom.xml
@@ -66,9 +66,9 @@ jobs:
       - name: Verify Paper/Purpur 26.2 compilation
         working-directory: electricspawners
         run: mvn -B -ntp clean package "-Dpaper.version=[26.2.build,26.3)"
-      - name: Verify Paper 26.3 alpha compilation
+      - name: Verify Paper 26.3 stable compilation
         working-directory: electricspawners
-        run: mvn -B -ntp clean package -Dpaper.version=26.3-rc-3.build.1-alpha
+        run: mvn -B -ntp clean package "-Dpaper.version=[26.3.build,26.4.build)"
       - name: Build universal release JAR from 1.21.11 baseline
         working-directory: electricspawners
         run: mvn -B -ntp clean package -Dpaper.version=1.21.11-R0.1-SNAPSHOT
@@ -82,6 +82,7 @@ jobs:
           mkdir -p dist
           cp "$SOURCE" "dist/${OUTPUT_NAME}"
           unzip -p "dist/${OUTPUT_NAME}" plugin.yml | grep -Fq "api-version: '1.21.11'"
+          unzip -p "dist/${OUTPUT_NAME}" plugin.yml | grep -Fxq "version: ${VERSION}"
           javap -verbose -classpath "dist/${OUTPUT_NAME}" io.github.thebusybiscuit.electricspawners.ElectricSpawners | grep -Fq 'major version: 65'
           sha256sum "dist/${OUTPUT_NAME}"
       - name: Upload raw JAR artifact
@@ -105,7 +106,7 @@ jobs:
             exit 1
           fi
           JAR="dist/${OUTPUT_NAME}"
-          NOTES="ElectricSpawners 1.0.2 adds Paper 26.3 alpha compatibility validation while preserving the Java 21 universal release baseline and Paper/Purpur 26.2 as the primary production target. Maven now emits ${OUTPUT_NAME} directly."
+          NOTES="ElectricSpawners 1.0.3 includes the maintained decorative startup notice and stable Paper 26.3 compile validation while retaining the Java 21 universal release baseline and Paper 26.2 compilation."
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists; refusing to change published assets." >&2
             exit 1
